@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Renovation money</title>
+<meta name="theme-color" content="#1d43e0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Renovation">
 <style>
@@ -16,6 +17,7 @@ button:active,label.tap:active{opacity:.6}:focus-visible{outline:3px solid var(-
 .n{font-family:ui-rounded,"SF Pro Rounded",-apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.soft{color:var(--soft);font-size:14px}.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 .vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+html.top,html.top body{background:var(--blue)}html.top body{position:relative;z-index:0}html.top body::before{content:"";position:absolute;inset:0;background:var(--bg);z-index:-1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -209,7 +211,10 @@ rec(){const e=E.find(e=>e.id===mid);if(!e?.items?.length){view=tab;return paint(
  $('recb').innerHTML=`<div style="display:flex;gap:14px;align-items:center;margin-bottom:16px">${e.photo?'<button id="rop" aria-label="Open receipt photo"><img id="rth" alt=""></button>':`<span class="ic" style="--c:#687084">${I('rcpt')}</span>`}<div><h1 style="font-size:25px;overflow-wrap:anywhere">${esc(whoOf(e)||e.what||'Receipt')}</h1><span class="soft">${esc([dn(e.date),e.how||'Payment method not set',e.rno&&'No. '+e.rno].filter(Boolean).join(' · '))}</span></div></div><div class="big n">${e.amt<0?'+':''}${fmt(e.amt)}</div>${e.note?`<p class="soft" style="margin-top:4px;overflow-wrap:anywhere">${esc(e.note)}</p>`:''}${off?`<p class="note">The items add up to ${grp(t)}${cu}, but the total is ${grp(e.orig)}${cu}. Check them against the paper receipt.</p>`:''}<div class="sec"><h2>${L.length} ${L.length===1?'item':'items'}</h2><button id="iadd">Add item</button></div><div class="card">${L.map((i,n)=>`<button class="it" data-it="${n}"><i style="--c:${cat(i.c)[0]}"></i><b>${esc(i.n)}</b><b class="n">${i.t<0?'−':''}${grp(Math.abs(i.t))}${cu}</b><span class="soft">${esc([i.o&&i.o!==i.n&&i.o,i.q&&i.q!==1&&grp(i.q)+(i.u?' '+i.u:'')+' × '+grp(i.t/i.q),i.c].filter(Boolean).join(' · '))}</span></button>`).join('')}<div class="sumr"><span>Items total</span><span class="n">${grp(t)}${cu}</span></div></div>`;
  if(e.photo)pic(e.photo).then(u=>{if(u&&$('rth'))$('rth').src=u}).catch(()=>{})},
 settings(){$('csv').hidden=!dl||!E.length;$('csv').parentNode.hidden=$('csv').hidden;$('local').hidden=!LOCAL}};
-function paint(){for(const v in draw)$(v).hidden=v!==view;draw[view]();all('#tabs [data-go]').forEach(b=>b.dataset.go===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+function paint(){for(const v in draw)$(v).hidden=v!==view;draw[view]();strip();all('#tabs [data-go]').forEach(b=>b.dataset.go===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+const hex=v=>{const h=getComputedStyle(document.documentElement).getPropertyValue(v).trim();return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))};
+function strip(){const home=view==='home',full=$('dx').open,dim=!full&&document.querySelector('dialog[open]'),c=hex(home&&!full?'--blue':'--bg').map((x,i)=>Math.round(dim?x*.45+[11,12,16][i]*.55:x));document.documentElement.classList.toggle('top',home);document.querySelector('meta[name=theme-color]').content='#'+c.map(x=>x.toString(16).padStart(2,'0')).join('')}
+{const o=new MutationObserver(strip);all('dialog').forEach(d=>o.observe(d,{attributes:true,attributeFilter:['open']}));new MutationObserver(strip).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',strip)}
 function go(v,id){$('toast').hidden=true;const push=['man','settings','rec'].includes(v);if(!push)tab=v;view=v;if(id)mid=id;paint();all('.push').forEach(e=>e.classList.remove('push'));if(push)$(v).classList.add('push');scrollTo(0,0)}
 
 const press=(b,v)=>all('button',$(b)).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
